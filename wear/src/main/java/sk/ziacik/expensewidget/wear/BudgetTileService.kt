@@ -8,8 +8,9 @@ import androidx.wear.protolayout.material3.MaterialScope
 import androidx.wear.protolayout.material3.ProgressIndicatorColors
 import androidx.wear.protolayout.material3.Typography.LABEL_LARGE
 import androidx.wear.protolayout.material3.Typography.LABEL_MEDIUM
-import androidx.wear.protolayout.material3.Typography.NUMERAL_LARGE
+import androidx.wear.protolayout.material3.Typography.NUMERAL_EXTRA_SMALL
 import androidx.wear.protolayout.material3.Typography.NUMERAL_MEDIUM
+import androidx.wear.protolayout.material3.Typography.NUMERAL_SMALL
 import androidx.wear.protolayout.material3.circularProgressIndicator
 import androidx.wear.protolayout.material3.primaryLayout
 import androidx.wear.protolayout.material3.text
@@ -85,7 +86,12 @@ class BudgetTileService : Material3TileService() {
 			mainSlot = {
 				text(
 					amount.layoutString,
-					typography = if (amount.length <= 10) NUMERAL_LARGE else NUMERAL_MEDIUM,
+					typography =
+						when (amount.length) {
+							in 0..7 -> NUMERAL_MEDIUM
+							in 8..9 -> NUMERAL_SMALL
+							else -> NUMERAL_EXTRA_SMALL
+						},
 					color = PRIMARY_TEXT_COLOR.argb,
 					maxLines = 1,
 				)
