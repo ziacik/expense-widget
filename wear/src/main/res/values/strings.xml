@@ -1,0 +1,21 @@
+<resources>
+	<string name="app_name">Výdavky</string>
+	<string name="tile_label">Mesačný rozpočet</string>
+	<string name="tile_description">Minutá suma a čerpanie mesačného rozpočtu</string>
+	<string name="set_budget">Nastav rozpočet</string>
+	<string name="open_phone_app">Otvor aplikáciu v telefóne</string>
+	<string-array name="month_names">
+		<item>Január</item>
+		<item>Február</item>
+		<item>Marec</item>
+		<item>Apríl</item>
+		<item>Máj</item>
+		<item>Jún</item>
+		<item>Júl</item>
+		<item>August</item>
+		<item>September</item>
+		<item>Október</item>
+		<item>November</item>
+		<item>December</item>
+	</string-array>
+</resources>

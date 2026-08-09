@@ -45,6 +45,7 @@ example
 /ios
 /android
 /modules/expense-notifications/android/build/
+/wear/build/
 
 # Local Superpowers brainstorming artifacts
 .superpowers/

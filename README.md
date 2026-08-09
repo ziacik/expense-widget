@@ -11,6 +11,7 @@ An Android expense tracker that turns ČSOB SmartBanking card-payment notificati
 - Shows monthly totals, transaction history, merchants, and payment details.
 - Tracks progress against a configurable monthly budget.
 - Provides a compact 1×1 monthly-spending widget and a 2×1 budget widget.
+- Provides a Wear OS budget tile with the spent amount, percentage, and progress.
 - Stores expense data and settings locally on the device.
 - Supports light and dark system themes.
 
@@ -25,7 +26,7 @@ Expense Widget does not connect to a bank API and does not require ČSOB credent
 
 ## Privacy
 
-Captured ČSOB notifications, parsed transactions, and the monthly budget remain in the app's private on-device storage, with Android backups disabled. The project contains no backend, analytics, upload, or cloud-synchronization code.
+Captured ČSOB notifications and parsed transactions remain in the phone app's private on-device storage, with Android backups disabled. A compact current-month summary containing only the spent amount and budget is synchronized to the paired Wear OS app using Google's encrypted Wear OS Data Layer; the transfer may route through Google Cloud when Bluetooth is unavailable. The project contains no custom backend or analytics.
 
 Android notification access is a powerful permission. Expense Widget discards events from other apps before extracting or storing their notification contents. Captured ČSOB notification records currently have no automatic retention limit or deletion UI.
 
@@ -44,6 +45,12 @@ npm install
 npm run android
 ```
 
+Build the Wear OS APK after generating the Android project:
+
+```bash
+npm run android:wear
+```
+
 This project contains a native Android module, so it cannot run in Expo Go. To exercise automatic tracking, enable notification access in the app and use a device with ČSOB SmartBanking installed.
 
 Run the checks:
@@ -57,7 +64,7 @@ npm run lint
 
 - Expo 57, React Native, React, and TypeScript
 - Kotlin native module with `NotificationListenerService`
-- SQLite and Android `RemoteViews` widgets
+- SQLite, Android `RemoteViews` widgets, and a native Wear OS Tile
 - Vitest and JUnit
 
 ## Limitations

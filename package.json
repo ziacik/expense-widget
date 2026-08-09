@@ -41,6 +41,7 @@
 		"start": "expo start",
 		"reset-project": "node ./scripts/reset-project.js",
 		"android": "expo run:android",
+		"android:wear": "expo prebuild --platform android && cd android && ./gradlew :wear:assembleDebug",
 		"ios": "expo start --ios",
 		"web": "expo start --web",
 		"lint": "expo lint",

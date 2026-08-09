@@ -41,6 +41,7 @@ internal object ExpenseWidgetRenderer {
 					Log.e(TAG, "Could not update the expense widgets.", error)
 				} finally {
 					try {
+						BudgetWearSyncPublisher.requestSync(applicationContext)
 						ExpenseWidgetRolloverScheduler.scheduleNextIfNeeded(applicationContext)
 					} catch (error: Exception) {
 						Log.e(TAG, "Could not schedule the expense widget rollover.", error)

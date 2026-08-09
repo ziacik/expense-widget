@@ -1,0 +1,54 @@
+plugins {
+	id 'com.android.application'
+	id 'org.jetbrains.kotlin.android'
+}
+
+android {
+	namespace 'sk.ziacik.expensewidget.wear'
+	compileSdk rootProject.ext.compileSdkVersion
+
+	defaultConfig {
+		applicationId 'sk.ziacik.expensewidget'
+		minSdk 30
+		targetSdk rootProject.ext.targetSdkVersion
+		versionCode 10001
+		versionName '1.0.0'
+	}
+
+	signingConfigs {
+		debug {
+			storeFile rootProject.file('app/debug.keystore')
+			storePassword 'android'
+			keyAlias 'androiddebugkey'
+			keyPassword 'android'
+		}
+	}
+
+	buildTypes {
+		debug {
+			signingConfig signingConfigs.debug
+		}
+		release {
+			signingConfig signingConfigs.debug
+			minifyEnabled false
+			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+		}
+	}
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+
+	kotlinOptions {
+		jvmTarget = '17'
+	}
+}
+
+dependencies {
+	implementation('androidx.core:core-ktx:1.17.0')
+	implementation('androidx.wear.tiles:tiles:1.6.2')
+	implementation('androidx.wear.protolayout:protolayout:1.4.2')
+	implementation('androidx.wear.protolayout:protolayout-material3:1.4.2')
+	implementation('com.google.android.gms:play-services-wearable:20.0.1')
+}
