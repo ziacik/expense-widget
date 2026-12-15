@@ -73,3 +73,38 @@ npm run lint
 - ČSOB SmartBanking for Slovakia only
 - Positive EUR card transactions only
 - Dependent on the bank's current Slovak notification format
+
+## Denný prehľad Dotmail (Android)
+
+V **Výdavky → ⋮ → Denný prehľad Dotmail** zadaj adresu príjemcu, potvrď
+automatické odosielanie a vyber Gmail účet. Predvolene je vypnuté. Appka používa
+iba oprávnenie Gmail `gmail.send`, nečíta poštu, neukladá heslo ani OAuth token
+a nepoužíva vlastný server.
+
+Worker najviac raz za ukončený kalendárny deň v pásme Europe/Bratislava odošle
+nové spracované výdavky zaznamenané po zapnutí. Po návrate siete spojí zameškané
+záznamy. Bez zmien neodošle nič. Android negarantuje presný čas odoslania.
+Ak Gmail vyžiada nový súhlas, znova pripoj účet v nastaveniach. Ak sa nedá zistiť,
+či Gmail správu prijal, odosielanie sa pozastaví. Skontroluj Odoslané a potom
+potvrď pokračovanie bez opakovania. Pri zmene adresy vypni a znova zapni prehľad;
+staršie údaje sa neodošlú novému príjemcovi.
+
+Predmet: `[Dotmail Digest] Expense Widget YYYY-MM-DD` (posledný ukončený deň).
+Príloha: UTF-8 CSV s hlavičkou `id,source,date,amount_minor,currency`.
+ID je náhodný identifikátor súhlasu + lokálne poradové číslo normalizovaného
+výdavku; počas zapnutia je stabilné. Zdroj je `expense-widget`, dátum miestny
+ISO dátum výdavku, suma v celých centoch a mena `EUR`. Bez obchodníka,
+čísla karty/účtu ani pôvodného textu notifikácie.
+
+### Google OAuth
+
+V Google Cloud povoľ Gmail API, nastav obrazovku súhlasu a vytvor Android OAuth
+klienta pre balík `sk.ziacik.expensewidget` a SHA-1 certifikátu, ktorý podpisuje APK.
+Debug a release podpisy registruj samostatne. Pri režime Testing pridaj testovacie
+účty; na širšiu distribúciu sa môže vyžadovať overenie citlivého rozsahu Google.
+Netreba Web OAuth klienta ani secret. Pozri [Google Identity pre Android](https://developer.android.com/identity/authorization)
+a [rozsahy Gmail API](https://developers.google.com/workspace/gmail/api/auth/scopes).
+
+Pred vydaním over na Android zariadení predvolené vypnutie, odmietnutie povolenia,
+obnovenie po návrate siete, deň bez zmien, odobratie súhlasu a vypnutie. Použi
+testovací účet a samostatne schválené testovacie odoslanie.

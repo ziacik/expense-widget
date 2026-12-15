@@ -1,7 +1,9 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { StyleSheet, useColorScheme, View } from "react-native";
+import { Alert, Platform, StyleSheet, useColorScheme, View } from "react-native";
+
+import ExpenseNotifications from "../../modules/expense-notifications";
 
 import { Colors } from "@/constants/theme";
 
@@ -45,10 +47,17 @@ function DiagnosticsMenu() {
 
 	return (
 		<MenuView
-			actions={[{ id: "diagnostics", title: "Diagnostika" }]}
+			actions={[
+				{ id: "diagnostics", title: "Diagnostika" },
+				...(Platform.OS === "android" ? [{ id: "dotmail", title: "Denný prehľad Dotmail" }] : []),
+			]}
 			onPressAction={({ nativeEvent }) => {
 				if (nativeEvent.event === "diagnostics") {
 					router.push("./diagnostics");
+				} else if (nativeEvent.event === "dotmail") {
+					void ExpenseNotifications.openDigestSettingsAsync().catch(() => {
+						Alert.alert("Nastavenia prehľadu sa nepodarilo otvoriť.");
+					});
 				}
 			}}
 		>

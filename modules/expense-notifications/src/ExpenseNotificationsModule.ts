@@ -67,6 +67,7 @@ type ExpenseNotificationsEvents = {
 };
 
 declare class ExpenseNotificationsModule extends NativeModule<ExpenseNotificationsEvents> {
+	openDigestSettingsAsync(): Promise<void>;
 	getNotificationAccessStatusAsync(): Promise<NotificationAccessStatus>;
 	openNotificationAccessSettingsAsync(): Promise<OpenSettingsResult>;
 	getEligibleInboxBatchAsync(parserVersion: number, limit: number): Promise<EligibleInboxBatch>;
