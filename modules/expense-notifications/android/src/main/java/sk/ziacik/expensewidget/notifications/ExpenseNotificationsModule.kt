@@ -1,5 +1,6 @@
 package sk.ziacik.expensewidget.notifications
 
+import android.content.Intent
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
@@ -25,6 +26,11 @@ class ExpenseNotificationsModule : Module() {
 		OnDestroy {
 			ExpenseModuleEventDispatcher.detach(this@ExpenseNotificationsModule)
 		}
+
+		AsyncFunction("openDigestSettingsAsync") {
+			val activity = appContext.currentActivity ?: throw CodedException("ERR_NO_ACTIVITY", "Open the app to change digest settings.", null)
+			activity.startActivity(Intent(activity, DigestSettingsActivity::class.java))
+		}.runOnQueue(expo.modules.kotlin.functions.Queues.MAIN)
 
 		AsyncFunction("getNotificationAccessStatusAsync") {
 			NotificationAccessStatusRecord(NotificationAccess.isGranted(context))

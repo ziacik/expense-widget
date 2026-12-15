@@ -1,6 +1,10 @@
 import { NativeModule, registerWebModule } from "expo";
 
 class ExpenseNotificationsModule extends NativeModule {
+	async openDigestSettingsAsync(): Promise<void> {
+		throw new Error("Dotmail digest is available only on Android.");
+	}
+
 	async getNotificationAccessStatusAsync(): Promise<never> {
 		throw new Error("Expense notifications are available only on Android.");
 	}
