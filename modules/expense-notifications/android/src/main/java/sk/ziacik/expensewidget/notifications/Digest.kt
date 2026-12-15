@@ -54,7 +54,8 @@ internal object DigestFormat {
 internal object DigestGoogle {
 	private val scope = Scope("https://www.googleapis.com/auth/gmail.send")
 	fun request(account: String): AuthorizationRequest = AuthorizationRequest.builder()
-		.setAccount(Account(account, "com.google")).setRequestedScopes(listOf(scope)).build()
+		.setAccount(Account(account, "com.google")).setRequestedScopes(listOf(scope))
+		.setOptOutIncludingGrantedScopes(true).build()
 	fun token(result: AuthorizationResult): String? =
 		result.accessToken?.takeIf { it.isNotBlank() && scope.scopeUri in result.grantedScopes }
 }
@@ -81,7 +82,7 @@ internal class DigestStore(context: Context) {
 		prefs.edit().putString("session", UUID.randomUUID().toString()).putString("to", address)
 			.putString("account", account).putLong("cursor", cursor).putString("state", "ready").commit()
 	}
-	fun disable(): Boolean = synchronized(lock) { prefs.edit().clear().commit() }
+	fun disable(): Boolean = synchronized(dispatchLock) { synchronized(lock) { prefs.edit().clear().commit() } }
 	fun reauthorize(session: String): Boolean = synchronized(lock) {
 		val current = config()
 		current?.session == session && current.state in setOf("ready", "reauth", "rejected") &&
@@ -114,9 +115,13 @@ internal class DigestStore(context: Context) {
 			.putLong("pending_last", last).commit().also { active = it }
 	}
 	// The upload authorization is linearized against disable() here, immediately before dispatch.
-	fun canDispatch(expected: DigestConfig, stopped: () -> Boolean): Boolean = synchronized(lock) {
+	fun dispatch(expected: DigestConfig, stopped: () -> Boolean, write: () -> Unit): Boolean = synchronized(dispatchLock) {
 		val current = config()
-		active && current?.session == expected.session && current.state == "pending" && !stopped()
+		if (!active() || current?.session != expected.session || current.state != "pending" || stopped()) {
+			return@synchronized false
+		}
+		write()
+		true
 	}
 	fun active(): Boolean = synchronized(lock) { active }
 	fun markReauth(expected: DigestConfig) = synchronized(lock) {
@@ -139,7 +144,7 @@ internal class DigestStore(context: Context) {
 		.putString("last_day", prefs.getString("pending_day", ""))
 		.putLong("cursor", prefs.getLong("pending_last", 0))
 		.remove("pending_day").remove("pending_last").commit()
-	private companion object { val lock = Any(); var active = false }
+	private companion object { val lock = Any(); val dispatchLock = Any(); var active = false }
 }
 
 class DigestWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
@@ -172,14 +177,14 @@ class DigestWorker(context: Context, params: WorkerParameters) : Worker(context,
 		if (isStopped || !store.claim(config, day.toString(), batch.last)) return Result.success()
 		var outcome = "uncertain"
 		try {
-			outcome = send(token, json) { store.canDispatch(config) { isStopped } }
+			outcome = send(token, json) { write -> store.dispatch(config, { isStopped }, write) }
 		} finally {
 			store.finish(config, outcome)
 		}
 		if (outcome == "reauth") client.clearToken(ClearTokenRequest.builder().setToken(token).build())
 		return if (outcome == "ready") Result.retry() else Result.success()
 	}
-	private fun send(token: String, body: ByteArray, dispatch: () -> Boolean): String {
+	private fun send(token: String, body: ByteArray, dispatch: (() -> Unit) -> Boolean): String {
 		val connection = URI("https://gmail.googleapis.com/gmail/v1/users/me/messages/send").toURL()
 			.openConnection() as HttpsURLConnection
 		return try {
@@ -191,8 +196,9 @@ class DigestWorker(context: Context, params: WorkerParameters) : Worker(context,
 			connection.setFixedLengthStreamingMode(body.size) // no transparent POST replay
 			connection.setRequestProperty("Authorization", "Bearer $token")
 			connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-			if (!dispatch()) return "ready"
-			connection.outputStream.use { it.write(body) }
+			// Obtaining the stream may connect and send headers, but does not write the CSV.
+			val stream = connection.outputStream
+			if (!dispatch { stream.use { it.write(body) } }) return "ready"
 			DigestFormat.response(connection.responseCode)
 		} catch (_: Exception) {
 			"uncertain"

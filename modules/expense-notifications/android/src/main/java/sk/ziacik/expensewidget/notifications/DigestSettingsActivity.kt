@@ -20,6 +20,7 @@ class DigestSettingsActivity : Activity() {
 	private var account: String? = null
 	private var reconnect: String? = null
 	private var busy = false
+	private var disabling = false
 	private var error: String? = null
 	private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
 		if (!busy && !isFinishing && !isDestroyed) render()
@@ -63,6 +64,10 @@ class DigestSettingsActivity : Activity() {
 		label("Denný prehľad Dotmail", 24f)
 		label("Raz denne odošle CSV s novými výdavkami z vybraného Gmail účtu: iba ID, zdroj, dátum, suma a mena. Záznamy spred zapnutia sa neodosielajú.")
 		error?.let { label(it) }
+		if (disabling) {
+			label("Vypínam odosielanie…")
+			return
+		}
 		if (busy) {
 			label("Čakám na potvrdenie od Googlu…")
 			button("Zrušiť") { done("Prepojenie bolo zrušené.") }
@@ -109,9 +114,19 @@ class DigestSettingsActivity : Activity() {
 		}
 		button("Vypnúť") {
 			confirm("Vypnúť denné odosielanie?", "Už odoslaný alebo práve odosielaný prehľad sa nedá vziať späť.", "Vypnúť") {
-				if (store.disable()) {
-					DigestWorker.cancel(this); destination = ""; done(null)
-				} else done("Nastavenie sa nepodarilo uložiť.")
+				disabling = true
+				render()
+				val context = applicationContext
+				Thread {
+					val saved = store.disable()
+					if (saved) DigestWorker.cancel(context)
+					runOnUiThread {
+						if (isDestroyed || isFinishing) return@runOnUiThread
+						disabling = false
+						if (saved) { destination = ""; done(null) }
+						else done("Nastavenie sa nepodarilo uložiť.")
+					}
+				}.start()
 			}
 		}
 	}

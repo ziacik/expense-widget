@@ -47,10 +47,7 @@ function DiagnosticsMenu() {
 
 	return (
 		<MenuView
-			actions={[
-				{ id: "diagnostics", title: "Diagnostika" },
-				...(Platform.OS === "android" ? [{ id: "dotmail", title: "Denný prehľad Dotmail" }] : []),
-			]}
+			actions={[{ id: "diagnostics", title: "Diagnostika" }, ...(Platform.OS === "android" ? [{ id: "dotmail", title: "Denný prehľad Dotmail" }] : [])]}
 			onPressAction={({ nativeEvent }) => {
 				if (nativeEvent.event === "diagnostics") {
 					router.push("./diagnostics");
